@@ -13,8 +13,8 @@ import (
 // APIError сравнивает код и сообщение ошибки API с ожидаемыми.
 func APIError(t *testing.T, actual advModels.ErrorResponse, code, message string) {
 	t.Helper()
-	require.Equal(t, code, actual.Error, "Неверный код ошибки API")
-	require.Equal(t, message, actual.Message, "Неверное сообщение ошибки API")
+	require.Equalf(t, code, actual.Error, "Код ошибки: ожидали %q, получили %q; сообщение сервера: %q", code, actual.Error, actual.Message)
+	require.Equalf(t, message, actual.Message, "Сообщение ошибки %q: ожидали %q, получили %q", code, message, actual.Message)
 }
 
 // ContainsAdvertisementByID проверяет наличие конкретного объявления в поиске.
@@ -24,7 +24,7 @@ func ContainsAdvertisementByID(t *testing.T, items []models.Advertisement, id st
 	for _, item := range items {
 		ids = append(ids, item.ID)
 	}
-	require.Contains(t, ids, id, "В поиске нет созданного объявления")
+	require.Containsf(t, ids, id, "Поиск не вернул объявление %s; найдены ID: %v", id, ids)
 }
 
 // FavoritePresence проверяет наличие или отсутствие объявления в избранном.
@@ -37,5 +37,5 @@ func FavoritePresence(t *testing.T, list favModels.FavoritesList, id string, exp
 			break
 		}
 	}
-	require.Equal(t, expected, found, "Неожиданное наличие объявления %s в избранном", id)
+	require.Equalf(t, expected, found, "Объявление %s в избранном: ожидали наличие=%t, получили %t", id, expected, found)
 }

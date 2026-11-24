@@ -59,6 +59,6 @@ func DownloadPhoto(t *testing.T, photoURL string) []byte {
 	raw := client.HttpGetPhoto(t, photoURL)
 	defer response.Close(t, raw)
 	body, err := io.ReadAll(raw.Body)
-	require.NoError(t, err, "Не удалось прочитать фотографию")
+	require.NoErrorf(t, err, "Не удалось прочитать ответ с фотографией по URL %q", photoURL)
 	return body
 }

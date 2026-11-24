@@ -22,17 +22,24 @@ func TestCreateAdvertisement(t *testing.T) {
 	request.Fields["quantity"] = "100"
 	request.Photos = append(request.Photos, request.Photos[0], request.Photos[0])
 	ad := fixtures.CreateAdvertisement(t, owner.Token, request)
-	require.NotEmpty(t, ad.ID, "Создание не вернуло ID объявления")
+	require.NotEmptyf(t, ad.ID, "POST /advertisement не вернул ID для объявления %q", request.Fields["title"])
 
 	t.Log("Получаем объявление по ID и проверяем поля")
 	actual := advertisement.GetAdvertisement(t, ad.ID)
-	require.Equal(t, request.Fields["title"], actual.Title, "Не совпадает название")
-	require.Equal(t, request.Fields["description"], actual.Description, "Не совпадает описание")
-	require.Equal(t, float64(1000000), actual.Price, "Не совпадает цена")
-	require.Equal(t, 100, actual.Quantity, "Не совпадает количество")
-	require.Equal(t, owner.User.Id, actual.UserID, "Не совпадает владелец")
-	require.Equal(t, ad.ID, actual.ID, "Не совпадает ID")
-	require.Equal(t, ad.Photos, actual.Photos, "Фотографии отличаются от ответа создания")
+	require.Equalf(t, request.Fields["title"], actual.Title,
+		"Объявление %s, title: ожидали %q, получили %q", ad.ID, request.Fields["title"], actual.Title)
+	require.Equalf(t, request.Fields["description"], actual.Description,
+		"Объявление %s, description: ожидали %q, получили %q", ad.ID, request.Fields["description"], actual.Description)
+	require.Equalf(t, float64(1000000), actual.Price,
+		"Объявление %s, price: ожидали 1000000, получили %v", ad.ID, actual.Price)
+	require.Equalf(t, 100, actual.Quantity,
+		"Объявление %s, quantity: ожидали 100, получили %d", ad.ID, actual.Quantity)
+	require.Equalf(t, owner.User.Id, actual.UserID,
+		"Объявление %s, user_id: ожидали %s, получили %s", ad.ID, owner.User.Id, actual.UserID)
+	require.Equalf(t, ad.ID, actual.ID,
+		"GET /advertisement?id=%s вернул ID %s", ad.ID, actual.ID)
+	require.Equalf(t, ad.Photos, actual.Photos,
+		"GET /advertisement?id=%s вернул фотографии, отличающиеся от ответа создания", ad.ID)
 
 	t.Log("Ищем объявление по полному названию")
 	list := advertisements.GetAdvertisementsList(t, owner.Token, actual.Title)
@@ -41,15 +48,19 @@ func TestCreateAdvertisement(t *testing.T) {
 
 	t.Log("Получаем список фото и скачиваем каждое")
 	photos := advertisement.GetPhotos(t, owner.Token, ad.ID)
-	require.Len(t, photos, len(request.Photos), "Сохранены не все фотографии")
-	require.Equal(t, actual.Photos, photos, "Список фотографий отличается от карточки")
+	require.Lenf(t, photos, len(request.Photos),
+		"Объявление %s: ожидали %d фото, получили %d", ad.ID, len(request.Photos), len(photos))
+	require.Equalf(t, actual.Photos, photos,
+		"GET /advertisements/%s/photos вернул фотографии, отличающиеся от карточки", ad.ID)
 	for i, photo := range photos {
-		require.NotEmpty(t, photo.ID, "Пустой ID фотографии")
-		require.NotEmpty(t, photo.URL, "Пустой URL фотографии")
-		require.Equal(t, i, photo.SortOrder, "Неверный порядок фотографий")
+		require.NotEmptyf(t, photo.ID, "Объявление %s, фото %d: сервер не вернул ID", ad.ID, i+1)
+		require.NotEmptyf(t, photo.URL, "Объявление %s, фото %s: сервер не вернул URL", ad.ID, photo.ID)
+		require.Equalf(t, i, photo.SortOrder,
+			"Объявление %s, фото %s: ожидали sort_order=%d, получили %d", ad.ID, photo.ID, i, photo.SortOrder)
 		expected, err := os.ReadFile(request.Photos[i])
-		require.NoError(t, err)
-		require.Equal(t, expected, advertisement.DownloadPhoto(t, photo.URL), "Загруженная фотография отличается от исходной")
+		require.NoErrorf(t, err, "Не удалось прочитать файл %q для объявления %s", request.Photos[i], ad.ID)
+		require.Equalf(t, expected, advertisement.DownloadPhoto(t, photo.URL),
+			"Объявление %s, фото %s: содержимое %q отличается от скачанного по %s", ad.ID, photo.ID, request.Photos[i], photo.URL)
 	}
 	t.Log("Поля объявления и фотографии совпали, поиск нашёл объявление")
 }

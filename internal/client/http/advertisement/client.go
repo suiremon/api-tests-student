@@ -52,11 +52,11 @@ func HttpGetPhoto(t *testing.T, photoURL string) *http.Response {
 	t.Helper()
 	client := &http.Client{Timeout: 30 * time.Second}
 	request, err := http.NewRequest(http.MethodGet, photoURL, nil)
-	require.NoError(t, err)
+	require.NoErrorf(t, err, "Не удалось создать GET-запрос к фотографии %q", photoURL)
 	raw, err := client.Do(request)
 	require.NoError(t, err, "Фотография недоступна: %s", photoURL)
 	if raw.StatusCode != http.StatusOK {
-		require.NoError(t, raw.Body.Close())
+		require.NoErrorf(t, raw.Body.Close(), "Не удалось закрыть ответ с фотографией по URL %q", photoURL)
 		t.Fatalf("Фотография %s вернула статус %d вместо 200", photoURL, raw.StatusCode)
 	}
 	return raw

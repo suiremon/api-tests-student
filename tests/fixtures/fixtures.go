@@ -59,7 +59,7 @@ func AdvertisementRequest(t *testing.T) models.CreateRequest {
 			"price":       "123.45",
 			"quantity":    "3",
 		},
-		Photos: []string{filepath.Join(filepath.Dir(file), "..", "testdata", "photo.png")},
+		Photos: []string{filepath.Join(filepath.Dir(file), "..", "scenarios", "advertisementCreation", "testdata", "photo.png")},
 	}
 }
 
