@@ -12,3 +12,4 @@
 
 # Go workspace files
 .env.override
+.env.recently-viewed.local
